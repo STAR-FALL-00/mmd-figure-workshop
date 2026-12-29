@@ -2,7 +2,7 @@
 
 把自己的 PMX 导入 Blender，对照参考图摆姿，拆出有厚度的零件，最后回读 STL 和 3MF，检查装配和颜色。也可以只用随骨调整手指、发束和飘带。
 
-**[下载安装包](https://github.com/STAR-FALL-00/mmd-figure-workshop/releases/latest) · [四支实操视频与分章索引](docs/tutorial.md) · [从第一份配方开始](docs/start.md) · [构建与验证](docs/build.md)**
+**[在 B 站观看四集教程](https://www.bilibili.com/video/BV1Pd2gzBEKQ/) · [下载安装包](https://github.com/STAR-FALL-00/mmd-figure-workshop/releases/latest) · [四支实操视频与分章索引](docs/tutorial.md) · [从第一份配方开始](docs/start.md) · [构建与验证](docs/build.md)**
 
 | 我想做什么 | 应该下载什么 |
 | --- | --- |
@@ -10,6 +10,15 @@
 | 只在已有骨架上摆姿和烘焙刚体 | [独立随骨 1.1.1](https://github.com/STAR-FALL-00/mmd-figure-workshop/releases/download/v1.1.0/pose_spring-1.1.1.zip) |
 | 运行机械练习或改写配方 | [工作流与示例](https://github.com/STAR-FALL-00/mmd-figure-workshop/releases/download/v1.1.0/workflows-1.1.0.zip)，解压后从「配方」使用 |
 | 让 Codex 按同一流程组织工程、复核文件 | [配套 Skill](https://github.com/STAR-FALL-00/mmd-figure-workshop/releases/download/v1.1.0/mmd-figure-workshop-skill-1.1.0.zip)，可选，独立于两个 Blender ZIP |
+
+## 视频导航
+
+| 分 P | 从这里开始 | 常用片段 |
+| --- | --- | --- |
+| 01 | [随骨与手势](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=1) | [分别摆好两只手](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=1&t=85) · [原生刚体试算](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=1&t=134) |
+| 02 | [PMX 到分件](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=2) | [衣片补厚](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=2&t=141) · [等比水贴](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=2&t=207) · [可动关节](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=2&t=272) |
+| 03 | [实体检视](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=3) | [薄点还是锐边](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=3&t=46) · [双膝运动](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=3&t=82) |
+| 04 | [六色试色台](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=4) | [消除衣料杂色](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=4&t=34) · [把色卡带回 Blender](https://www.bilibili.com/video/BV1Pd2gzBEKQ/?p=4&t=46) |
 
 ## 五分钟练习
 
