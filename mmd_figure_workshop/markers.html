@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四视定位 · 手办工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;background:#101820;color:#ddecf0}
+body{display:grid;grid-template-columns:minmax(0,1fr) 312px;grid-template-rows:74px minmax(0,1fr);height:100dvh}
+header,aside,nav,footer{display:flex;align-items:center;gap:8px}header{grid-column:1/-1;padding:0 24px;background:#16232d;border-bottom:1px solid #2b414c}header b{color:#7ee2ce;font-size:15px} header h1{font-size:19px;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
+small,p{font-size:12px;color:#a7c0ca}p{margin:5px 0} button{background:#1c2c38;border:1px solid #304854;color:#d5e6ed;border-radius:7px;padding:9px 12px;cursor:pointer;font:inherit;line-height:1.3}
+button:hover{border-color:#6c9caa}button.active,.cta{background:#91e9d3;border-color:#91e9d3;color:#103636;font-weight:bold}
+.cta{margin-left:auto}main{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+aside{min-height:0;align-items:stretch;flex-direction:column;padding:18px;background:#15222d;border-left:1px solid #283c48}#joints{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;scrollbar-width:thin}#joints button{font-size:13px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:8px 10px}#joints b{font-size:12px;font-family:Consolas}#joints .done:not(.active){border-color:#88dbbb;color:#84e6c9}
+nav{position:absolute;inset:15px 15px auto;flex-wrap:wrap;pointer-events:none}nav button{pointer-events:auto}
+footer{position:absolute;inset:auto 16px 14px;color:#b4ccd8;pointer-events:none;flex-wrap:wrap} footer span{background:#162431ed;border-radius:5px;padding:6px 12px;font-size:12px} #next{font-size:17px;margin-top:2px} #status{color:#99ffdd}
+label{font-size:13px} input{accent-color:#5cdec5}.misc{display:flex;gap:8px;flex-wrap:wrap}.misc button{padding:6px 9px;font-size:12px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:56px minmax(270px,1fr) 245px}header{padding:0 9px}header h1{font-size:14px}header b{font-size:12px}header button{font-size:13px;padding:8px}aside{padding:8px;gap:4px}aside p{display:none}#joints{grid-template-columns:repeat(4,1fr)}#joints button{padding:5px}nav button{font-size:12px;padding:7px}}
+</style>
+<header><b>手办工坊　/　姿势</b><h1 id="model"></h1><button class="cta" id="save">下载标记 JSON</button></header>
+<main><canvas id="sheet"></canvas><nav id="views"></nav><footer><span id="status"></span><span>滚轮放大　右键拖动画布　双击复位</span></footer></main>
+<aside><strong id="next"></strong><small id="progress"></small>
+<label><input id="ghost" type="checkbox" checked> 显示当前骨架投影</label>
+<label><input id="advance" type="checkbox" checked> 标完自动选下一个关节</label>
+<p id="audit" style="color:#ffc181"></p><div id="joints"></div><div class="misc"><button id="undo">撤销</button><button id="del">删除此点</button><button id="reset">适应</button><button id="read">读入标记</button></div>
+<p>按角色自身的左右选点。点击图片定位，拖动绿点修正。建议先标两侧肩、肘、腕，再标髋、膝、踝。遮挡的点可跳过。</p>
+<p>正面与侧面的同名点才能补足深度。浅蓝虚线只作参照。下载后在 Blender 的「摆姿」页载入。</p>
+<input type="file" accept="application/json,.json" id="pick" hidden></aside>
+<script>
+'use strict';
+const D=/*MFW_DATA*/;
+const $=id=>document.getElementById(id), names={FRONT:'正面',RIGHT:'角色右侧',BACK:'背面',LEFT:'角色左侧'},
+keys=Object.keys(names).filter(k=>D.images[k]), bones=Object.keys(D.labels).filter(k=>D.points[k]),
+canvas=$('sheet'), g=canvas.getContext('2d'), raster={};
+let view=keys[0],active=bones[0], history=[],z=1,dx=0,dy=0,drag=null,T=null;
+$('model').textContent=D.title;
+for(const k of keys){
+ const im=new Image();raster[k]=im;im.onload=draw;im.src=D.images[k];
+ const btn=document.createElement('button');btn.textContent=names[k];btn.dataset.id=k;btn.onclick=()=>{view=k;reset();update()};$('views').append(btn)
+}
+for(const k of bones){
+ const btn=document.createElement('button');btn.textContent=D.labels[k];btn.dataset.id=k;
+ btn.append(document.createElement('b'));btn.onclick=()=>{active=k;update()};$('joints').append(btn)
+}
+function marks(){return D.marked[view]||(D.marked[view]={})}
+function update(){
+ for(const e of $('views').children)e.classList.toggle('active',e.dataset.id===view);
+ for(const e of $('joints').children){
+  const k=e.dataset.id; e.classList.toggle('active',active===k);e.classList.toggle('done',!!marks()[k]);
+  const count=keys.filter(j=>D.marked[j]?.[k]).length;
+  const warn=D.disputed?.[view]?.[k]&&!marks()[k];e.style.borderColor=warn?'#bc814f':''
+  e.lastChild.textContent=(warn?'!  ':'')+(count?count+' / '+keys.length:'·')
+ }
+ const arr=keys.flatMap(j=>Object.keys(D.marked[j]||{}));$('next').textContent='当前定位　'+D.labels[active];
+ $('progress').textContent='本视图 '+Object.keys(marks()).length+' 点　共 '+arr.length+' 个观测';
+ const why=D.observations?.[view]?.[active]?.issues?.join('、')
+ $('audit').textContent=D.disputed?(why&&!marks()[active]?D.labels[active]+'　'+why+'。在正确位置点击。':'自动候选须复核。橙色叉不参加拟合，点击图像手动补点。'):''
+ $('status').textContent=names[view]+'　'+D.views[view].w+' × '+D.views[view].h;
+ draw()
+}
+function reset(){z=1;dx=dy=0;draw()}
+function draw(){
+ const r=devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight,v=D.views[view];
+ canvas.width=W*r;canvas.height=H*r;g.setTransform(r,0,0,r,0,0);
+ let a=z*Math.min(W/v.w,(H-18)/v.h),x=(W-a*v.w)/2+dx,y=(H-a*v.h)/2+dy;T={x,y,a};
+ if(raster[view]?.naturalWidth)g.drawImage(raster[view],x,y,v.w*a,v.h*a);
+ const loc=p=>[x+a*p[0],y+a*p[1]];
+ function paint(b,ghost){
+  g.lineWidth=ghost?1.15:2.25;g.setLineDash(ghost?[5,5]:[]);g.strokeStyle=ghost?'#63deffa6':'#6ef4c8';
+  for(const [i,j]of D.links)if(b[i]&&b[j]){g.beginPath();g.moveTo(...loc(b[i]));g.lineTo(...loc(b[j]));g.stroke()}
+  g.setLineDash([]);
+  for(const [k,p]of Object.entries(b)){
+    const [u,t]=loc(p),hit=k===active;
+    g.beginPath();g.arc(u,t,hit?8:(ghost?3.5:5),0,Math.PI*2);g.fillStyle=ghost?'#0b283c73':'#7ff9cd';g.fill();
+    g.lineWidth=hit?2.8:1.5;g.strokeStyle=hit?'#ffca76':(ghost?'#66d4ef':'#0a2634');g.stroke()
+    if(hit&&(!ghost||!marks()[k])){g.fillStyle='#0d2635';g.fillRect(u+11,t-13,87,24);g.fillStyle='#ffdf9b';g.font='bold 14px sans-serif';g.fillText(D.labels[k],u+17,t+4)}
+  }
+ }
+ if($('ghost').checked)paint(v.initial,true);
+ paint(marks(),false)
+ for(const [key,p] of Object.entries(D.disputed?.[view]||{})){
+  if(marks()[key])continue;const [cx,cy]=loc(p);g.strokeStyle='#ffaf57';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(cx-5,cy-5);g.lineTo(cx+5,cy+5);g.moveTo(cx-5,cy+5);g.lineTo(cx+5,cy-5);g.stroke()
+ }
+}
+function snapshot(){history.push(JSON.stringify(D.marked));if(history.length>120)history.shift()}
+function xy(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function img(e){const [u,t]=xy(e);return [(u-T.x)/T.a,(t-T.y)/T.a].map(n=>Math.round(n*100)/100)}
+function set(e){const v=D.views[view],[u,t]=img(e);if(u<0||t<0||u>v.w||t>v.h)return false;marks()[active]=[u,t];draw();return true}
+canvas.onpointerdown=e=>{
+ if(e.detail>=2)return;
+ canvas.setPointerCapture(e.pointerId);
+ if(e.button===2||e.button===1||e.altKey){drag={x:e.clientX-dx,y:e.clientY-dy,pan:true};return}
+ const [u,t]=img(e);
+ const k=Object.keys(marks()).find(k=>Math.hypot(marks()[k][0]-u,marks()[k][1]-t)*T.a<8);
+ if(k&&!e.shiftKey)active=k;
+ snapshot();if(set(e))drag={new:!k};else history.pop();update()
+};
+canvas.onpointermove=e=>{if(!drag)return;if(drag.pan){dx=e.clientX-drag.x;dy=e.clientY-drag.y;draw()}else set(e)};
+canvas.onpointerup=e=>{if(drag?.new&&$('advance').checked){
+ for(let n=1;n<bones.length;n++){const k=bones[(bones.indexOf(active)+n)%bones.length];if(!marks()[k]){active=k;break}}}
+ drag=null;update()};
+canvas.onpointercancel=()=>{drag=null};canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onwheel=e=>{e.preventDefault();const [u,v]=xy(e),nz=Math.max(.5,Math.min(12,z*Math.exp(-e.deltaY*.0015))),m=nz/z;
+dx=dx*m+(u-canvas.clientWidth/2)*(1-m);dy=dy*m+(v-canvas.clientHeight/2)*(1-m);z=nz;draw()};
+canvas.ondblclick=()=>{if(history.length)D.marked=JSON.parse(history.pop());reset();update()};$('reset').onclick=reset;$('ghost').onchange=draw;
+$('undo').onclick=()=>{if(history.length){D.marked=JSON.parse(history.pop());update()}};
+$('del').onclick=()=>{snapshot();delete marks()[active];update()};
+$('read').onclick=()=>$('pick').click();
+$('pick').onchange=async e=>{try{const q=JSON.parse(await e.target.files[0].text());if(q.schema!==D.schema||q.source!==D.source)throw Error();
+ for(const k of keys)if(JSON.stringify(q.views[k].P)!==JSON.stringify(D.views[k].P))throw Error();
+ snapshot();D.marked=q.marked;update()}catch{$('status').textContent='标记文件或相机版本不匹配'}};
+$('save').onclick=()=>{const {images,...q}=D;q.reviewed=true;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(q,null,1)],{type:'application/json'}));
+a.download='姿势标记_'+D.title+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+new ResizeObserver(draw).observe(canvas);update()
+</script></html>

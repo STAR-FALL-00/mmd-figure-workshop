@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+id = "pose_spring"
+version = "1.1.1"
+name = "Pose Spring - 随骨"
+tagline = "Pose hands and simulate bone chains with collision shapes"
+maintainer = "Pose Spring contributors"
+type = "add-on"
+website = "https://github.com/STAR-FALL-00/mmd-figure-workshop"
+tags = ["Animation", "Rigging", "Physics"]
+blender_version_min = "4.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
+[permissions]
+files = "Read selected PMX collider data for the current rig"
+
+
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".git/", "*.zip"]

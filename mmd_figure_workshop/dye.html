@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>试色台 · MMD 手办工坊</title>
+<style>
+:root{color-scheme:dark;--mint:#82e4cd;--amber:#ffd089;--grey:#adc1ca;--border:#2b404d}
+*{box-sizing:border-box}body{background:#0c151e;color:#edf4f6;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:auto;padding:0 3vw;max-width:2200px}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:24px 0}h1{font-size:27px;line-height:1.1;margin:2px 0 0}small,p{color:var(--grey);margin:.5em 0}small{font-size:13px}b{font-weight:600}em{color:var(--mint);font:600 13px system-ui;letter-spacing:1.2px}a{color:var(--mint)}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,29%);gap:18px}section,aside{background:#101f2a;border:1px solid var(--border);border-radius:16px;overflow:hidden}section{display:flex;flex-direction:column}nav{padding:13px;gap:6px}nav+nav,aside h2{border-top:1px solid var(--border)}nav i{flex:auto}
+button,select,input{color:inherit;border-radius:7px;padding:8px 13px;background:#1b2f3a;border:1px solid #324854;cursor:pointer;font:inherit;line-height:1.4}
+button:hover,select:hover,button:focus-visible{border-color:var(--mint)}button[aria-pressed=true],.primary{color:#092623;background:var(--mint);border-color:transparent;font-weight:700}button:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--amber)}
+#stage{position:relative;flex:1;min-height:425px;background:radial-gradient(ellipse at 50% 35%,#293b48,#17232e 78%)}canvas{position:absolute;width:100%;height:100%;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#labels{position:absolute;top:14px;width:100%;display:flex;pointer-events:none}#labels span{flex:1;text-align:center}#labels b{padding:5px 11px;background:#0b151ed9;border-radius:19px;font-size:13px}.split:after{content:"";position:absolute;inset:0 50% 0 auto;pointer-events:none;border-left:1px solid #edf4f622}
+#hint{padding:9px 17px;color:#c9d8df;min-height:44px;margin:0}aside{padding:17px;max-height:max(620px,80vh);overflow:auto}aside h2{font-size:17px;padding-top:12px;margin:14px 0 6px}.line{justify-content:space-between}.slot{display:grid;grid-template-columns:46px 1fr auto;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}.slot input{padding:0;background:none;width:46px;height:42px;border:none}.slot button{background:none;border:none;padding:0;text-align:left;display:grid;min-width:0}.slot button[aria-pressed=true]{color:var(--mint)}.slot strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot small{margin:0;font-size:12px}.slot code{color:var(--amber);font-size:13px}
+details{margin-top:15px}summary{cursor:pointer;color:var(--mint)}label{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}select{font-size:13px;max-width:54%}footer{color:var(--grey);font-size:13px;padding:18px 0 28px}.error{color:var(--amber)!important}
+@media(max-width:1030px){main{grid-template-columns:1fr}#stage{height:58vh;flex:auto;min-height:350px}aside{max-height:none}}@media(max-width:660px){body{font-size:14px}button{padding:7px 10px}header{padding:13px 0}}
+</style></head>
+<body><header><div><em>MMD FIGURE WORKSHOP</em><h1 id="title">试色台</h1></div><div class="line"><span id="stats"></span><button id="download" class="primary">导出色卡 CSV</button></div></header>
+<main><section><nav><button data-layout="0">同步对照</button><button data-layout="1">原图</button><button id="flat" data-layout="2">限色</button><button data-layout="3">白模</button><i></i><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="fit">复位</button></nav>
+<div id="stage" class="split"><canvas id="model3d" aria-label="拖动旋转，单击查色" tabindex="0"></canvas><div id="labels"></div></div>
+<nav><button data-look="front">正面</button><button data-look="side">侧面</button><button data-look="back">背面</button><button data-look="upper">上部</button><button data-look="middle">中部</button><button data-look="lower">下部</button></nav>
+<p id="hint" role="status">正在本地载入模型…</p></section>
+<aside><div class="line"><b>颜色与面积</b><button id="reset">恢复原色</button></div><p>点名称查部位，点色块替换。右列是当前 HEX。</p>
+<div id="pal"></div><h2>按材质重新归类</h2>
+<div class="line"><button id="sample">原分类</button><button id="plain">衣料底色</button></div>
+<p id="changed"></p>
+<details><summary>逐个指定材质的底色</summary><p>可保留逐面分类，也可把一个材质统一为某个色号。共享一张贴图的不同材质可分别指定。</p><div id="rules"></div></details>
+<h2>带回 Blender</h2><p>只换了颜色，选中原限色副本并使用「替换已选件」。修改过分类，请选原贴图网格并用「按色卡分类」。</p><small>统计值是表面面积占比，不代表用料。此页未模拟透明、描边、球面贴图、支撑或料槽。白模沿用同一网格。</small>
+</aside></main>
+<footer>离线预览 · 页面内含模型和贴图数据，请遵守素材授权，勿直接分享页面。色卡可以单独导出。</footer>
+<script id="payload" type="application/json">/*PAYLOAD*/</script>
+<script>/*JS*/</script></body></html>

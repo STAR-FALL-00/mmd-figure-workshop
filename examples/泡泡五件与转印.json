@@ -1,0 +1,40 @@
+{
+  "schema": "mfw.job/1",
+  "title": "泡泡 · 五件装配演练",
+  "note": "原包生成五件完整装配，导出后复查四条路径。眼片合并泪滴，贴纸与数字试贴独立。",
+  "input": {
+    "kind": "PMX",
+    "file": "千夏.zip",
+    "sha256": "dfc3f558dd8826ec2817bf0bccfdaea7619605606273df305f3766e9ee0539ba",
+    "member": "泡泡.pmx"
+  },
+  "settings": {
+    "nozzle": 0.4,
+    "limit": 0.8,
+    "thickness": 0.82,
+    "fit": 0.2,
+    "axial": 0.25,
+    "format": "BOTH",
+    "copies": 2,
+    "dpi": 600,
+    "mirror": false,
+    "bleed": 0.18,
+    "credit": "《绝区零》© miHoYo  ·  千夏包 / 泡泡.pmx  ·  仅供个人研究",
+    "designer": "模型制作 观海子  ·  工坊五件改造"
+  },
+  "steps": [
+    {
+      "action": "RENDER"
+    },
+    {
+      "action": "PUFF"
+    },
+    {
+      "action": "RENDER",
+      "arg": "PARTS"
+    },
+    {
+      "action": "SAVE"
+    }
+  ]
+}

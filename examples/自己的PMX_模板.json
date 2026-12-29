@@ -1,0 +1,39 @@
+{
+ "schema": "mfw.job/1",
+ "title": "我的手办",
+ "note": "多版本包必须明确 member。仅用于标准人形骨架，非标准删掉 NATURAL 与 FINGERS 步骤。",
+ "input": {
+  "kind": "PMX",
+  "file": "替换为原始PMX或压缩包的绝对路径",
+  "member": ""
+ },
+ "settings": {
+  "model_mm": 10.0,
+  "morphs": true,
+  "uv": true,
+  "pack": true,
+  "hidden": "AUTO",
+  "natural": "RIGHT",
+  "nozzle": 0.4,
+  "limit": 0.8
+ },
+ "steps": [
+  {
+   "action": "NATURAL",
+   "if": "rig"
+  },
+  {
+   "action": "FINGERS",
+   "if": "rig"
+  },
+  {
+   "action": "STOP_POSE"
+  },
+  {
+   "action": "RENDER"
+  },
+  {
+   "action": "SAVE"
+  }
+ ]
+}

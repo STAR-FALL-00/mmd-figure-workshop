@@ -1,0 +1,4 @@
+interface:
+  display_name: "MMD 手办工坊"
+  short_description: "在 Blender 中从原始 MMD 摆姿、拆件、做水贴和关节，检查实际导出文件"
+  default_prompt: "用 $mmd-figure-workshop 从我的 PMX 建一个独立工程，先比对多视姿势和双手，再做可验证的分件与贴图方案。"

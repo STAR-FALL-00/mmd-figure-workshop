@@ -1,0 +1,367 @@
+<!doctype html><html lang=zh-Hans><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later (viewer only) -->
+<title>实体检视 · 手办工坊</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fg:#f0f5f6;--sub:#afbdc8;--line:#32414f;--hi:#86e5cd;--base:#121c25;--shell:#1b2935;--red:#ff6164;--gold:#ffc26d}
+body{margin:0;background:var(--base);color:var(--fg);font:14px/1.6 system-ui,"Microsoft Yahei UI",sans-serif}
+body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) 311px;min-height:0}
+header,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line)}header{background:#111a23}
+header strong{font-size:18px}header span{color:var(--hi);letter-spacing:.08em;font-size:13px}
+footer{border-bottom:none;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.5;padding:9px 20px;justify-content:space-between}
+aside{padding:2px 20px 22px;overflow:auto;border-left:1px solid var(--line);scrollbar-color:#3a4d5e transparent}
+b,output{color:var(--hi)}h3{margin:0 0 9px;font-size:14px;font-weight:600}
+button,select,a{font:inherit;color:var(--fg);border:1px solid #405060;border-radius:7px;background:#253341;padding:5px 11px;cursor:pointer;text-decoration:none;text-align:center}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+button:hover,a:hover,button.now{color:var(--hi);border-color:#72c8b3;background:#193e40}
+section{padding:15px 0;border-bottom:1px solid var(--line)}
+aside section:last-child{border-bottom:none}
+section p{margin:8px 0 0}small,.note{font-size:12px;color:var(--sub);display:block}
+.titlebar,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .titlebar{justify-content:space-between}
+.row button{flex:1}.wide{margin-left:auto}.tight{margin:8px 0}
+input{accent-color:var(--hi);margin:0}input[type=range]{width:100%;display:block;margin:9px 0 4px;cursor:pointer}
+input[type=color]{width:28px;height:28px;border:0;border-radius:7px;overflow:hidden;background:none;padding:0;cursor:pointer}
+label{display:inline-flex;align-items:center;gap:5px;cursor:pointer} .select{width:100%;max-width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
+.select i{flex:0 0 11px;height:11px;border-radius:4px}
+.select span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex-grow:1;font-size:13px}.select em{font:12px ui-monospace,monospace}
+#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 39%,#304453,#1a2834 78%);min-height:0}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#view{position:absolute;top:12px;left:16px;display:flex;gap:5px;flex-wrap:wrap;right:8px}#view button{background:#14222de3;font-size:13px}
+#foot{pointer-events:none;position:absolute;bottom:16px;left:16px;right:14px;display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:5px;text-shadow:0 1px 3px #0009;font-size:12px}
+#legend{color:#ccd9df}.gold{color:var(--gold)}.red{color:var(--red)}
+#focus{font-size:12px;max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar{border:1px solid white;border-top:none;height:5px}
+#failure{position:absolute;left:10%;top:44%;width:80%;background:var(--base);padding:20px}
+#pal{display:flex;flex-wrap:wrap;gap:5px}
+select{max-width:100%}
+hr{border:0;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:730px){body{height:auto}main{display:block}header{padding:10px 15px}header strong{font-size:16px;width:100%}header span{font-size:12px}#stage{height:54dvh;min-height:318px;position:sticky;top:0;z-index:3}#legend{max-width:76%}#view{left:10px;top:8px}#view button{padding:5px 9px}#foot{bottom:9px;left:10px;font-size:11px}aside{overflow:visible}footer{font-size:11px}#info{display:none}}
+#target{position:absolute;width:40px;height:40px;pointer-events:none;border:2px solid currentColor;box-shadow:0 0 0 2px #16202d99,inset 0 0 0 2px #16202d77;border-radius:50%;transform:translate(-50%,-50%)}
+#target:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3px;height:3px;background:white;box-shadow:0 0 0 1px #142430;border-radius:50%}
+#locator{position:absolute;left:14px;bottom:64px;max-width:calc(100% - 28px);padding:11px;background:#10212feb;border:1px solid #426079;border-radius:12px;z-index:2}
+#locator .row{gap:5px;flex-wrap:wrap;margin:4px 0}#locator button{font-size:13px}#locator button:disabled{opacity:.55}
+#rayInfo{font-weight:650;letter-spacing:.25px}#rayAt{font:13px/1.55 Consolas,sans-serif;color:#b6c9d5}
+#locator small{font-size:12px}#locator select{font-size:13px}
+@media(max-width:730px){#locator{bottom:3px;left:4px;right:4px;max-width:none;padding:7px}#locator button,#locator select{font-size:11px;padding:4px 6px}#locator small,#rayAt{display:none}#rayInfo{font-size:12px}#locator label{font-size:12px}#target{width:26px;height:26px}#stage:has(#locator:not([hidden])) #foot{display:none}}
+</style>
+<header><span>手办工坊　/　实体检视</span><strong id=name></strong><small id="info"></small><a class=wide id=download>3MF</a><a href="模型复核.json" target="_blank">复核报告</a></header>
+<main><div id=stage><canvas id=render></canvas>
+<div id=view><button data-dir="0,0">正面</button><button data-dir="90,0">左侧</button><button data-dir="180,0">背面</button><button data-dir="-90,0">右侧</button><button data-dir="0,90">上</button><button data-dir="0,-90">底</button><button id=reset>复位</button></div>
+<div id=foot><div><div id=legend></div><div id=ops>拖动旋转　滚轮缩放　右键或 Shift 拖动平移</div></div><div id=scale><span id=length></span><div id=bar></div></div></div>
+<div id=target hidden></div>
+<div id=locator hidden><button id=aim>查看短射线</button><div id=located hidden>
+<div id=rayInfo></div><div id=rayAt></div>
+<div class="row"><select id=rayKind aria-label="射线分类"><option value=0>全部</option><option value=1>只看对向</option><option value=2>只看锐边</option></select><button id=rayMinus>上一个</button><button id=rayPlus>下一个</button><button id=rayClose>返回零件</button></div>
+<div class="row"><label><input id=nearCut type=checkbox>剖开前方遮挡</label><small>射线长度只描述当前点</small></div>
+</div></div>
+<div id=failure hidden></div></div>
+<aside>
+<section id=steps><div class=titlebar><h3>分步退出</h3><output id=stepnum></output></div>
+<input type=range id=phase value=0 min=0 max=100 step=.1 aria-label="装配进度">
+<div class="row tight"><button id=zero>装好</button><button id=next>下一步</button><button id=full>全拆</button></div>
+<small id=pathhint></small></section>
+<section id=joints><h3>转动关节</h3><div id=sliders></div><small id=flexlabel></small></section>
+<section><div class=titlebar><h3>显示方式</h3><span id=focus></span></div>
+<div class=row><label><input id=clay type=checkbox>白模</label><label><input type=checkbox id=flat>平面</label><label><input type=checkbox id=wire>网格</label></div>
+<div class="row tight"><label><input id=marks type=checkbox>薄点定位</label><span class=red>● 对向</span><span class=gold>● 锐边</span></div>
+<div class="row tight"><select id=clip aria-label="截面轴"><option value=-1>完整表面</option><option value=0>X 左右剖切</option><option value=1>Y 前后剖切</option><option value=2>Z 上下剖切</option></select><label><input id=flip type=checkbox>反向</label></div>
+<input id=cut hidden type=range min=0 max=100 step=.25 value=50 aria-label="剖切位置">
+<small id=wall></small></section>
+<section><div class=titlebar><h3>点击单看零件</h3><button id=all>显示全部</button></div><div id=list></div><p class=note id=piece></p><a id=stl style="display:block;margin-top:8px" hidden>打开选中件的 STL</a></section>
+<section><h3>颜色预览</h3><div id=pal></div><div class="row tight"><button id=orig>还原</button><button id=csv>导出色卡</button></div>
+<small>色卡可在「纹样 → 限色薄片」里替换已选件。预览不修改实体文件。</small></section>
+<section><small id=notice></small><p class=note>剖切仅裁掉视线前的表面，断面没有封口。薄壁为抽样，需复核切片与实配。</p></section>
+</aside>
+</main>
+<footer><span id=credit></span><span>本机个人研究　·　页面内嵌模型，禁止二配与商用</span></footer>
+<script type=application/json id=data>__RELOAD__</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),data=JSON.parse($('data').textContent),pieces=data.parts,colors=data.colors.slice(),cv=$('render'),stage=$('stage');
+const num=(x,n=2)=>Number(x).toFixed(n);
+function txt(id,t){$(id).textContent=t}
+document.title=data.title+' · 实体检视';txt('name',data.title);txt('info',data.fmt+' 回读　·　'+pieces.length+' 件　·　mm');
+txt('credit',[data.credit,data.designer].filter(Boolean).join('　/　'));txt('notice',data.scope);
+if(data.download)$('download').href=data.download;else $('download').hidden=true;
+function report(e){$('failure').hidden=false;txt('failure','三维视图未能加载。请使用支持 WebGL 2 的浏览器。'+e.message)}
+window.addEventListener('error',e=>report(e.error||{message:e.message}));
+const gl=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
+if(!gl)throw Error('缺少 WebGL 2');
+function shader(type,text){
+ const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+}
+function arr(s,cls){return new cls(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)}
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,b)=>a.map(x=>x*b),dot=(a,b)=>a.reduce((r,v,i)=>r+v*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),vec=(a,i)=>[a[3*i],a[3*i+1],a[3*i+2]],cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const limit=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
+const prog=gl.createProgram();
+</script>
+<script type="x-shader/x-vertex" id=vert>#version 300 es
+precision highp float;
+layout(location=0)in vec3 point;
+layout(location=1)in vec3 normal;
+layout(location=2)in vec3 flatN;
+layout(location=3)in float index;
+layout(location=4)in float mark;
+uniform vec3 r,u,b,ctr,axis,pivot,travel;
+uniform vec2 scale,offset;
+uniform float angle,zmax;
+uniform bool faceted;
+out vec3 world,vN,wirePos;
+flat out int ci,vWarn;
+vec3 spin(vec3 p){
+ float c=cos(angle),s=sin(angle);
+ return p*c+cross(axis,p)*s+axis*dot(axis,p)*(1.-c);
+}
+void main(){
+ world=spin(point-pivot)+pivot+travel;
+ vec3 v=world-ctr;
+ gl_Position=vec4(vec2(dot(v,r),dot(v,u))*scale+offset,-dot(v,b)/zmax,1.);
+ vN=spin(faceted?flatN:normal);
+ wirePos=vec3(0.);wirePos[gl_VertexID%3]=1.;
+ vWarn=int(mark+.2);ci=int(index+.2);
+}</script>
+<script type="x-shader/x-fragment" id=frag>#version 300 es
+precision highp float;
+precision highp int;
+in vec3 world,vN,wirePos;
+flat in int ci,vWarn;
+uniform vec3 r,u,b;
+uniform vec4 plane;
+uniform sampler2D palette;
+uniform bool clay,showWire,alert;
+out vec4 color;
+void main(){
+ if(dot(plane.xyz,world)>plane.w)discard;
+ vec3 m=clay?vec3(.90,.883,.852):texelFetch(palette,ivec2(ci%256,ci/256),0).rgb;
+ vec3 N=normalize(vec3(dot(vN,r),dot(vN,u),dot(vN,b)));
+ if(!gl_FrontFacing){N=-N;m=mix(m,vec3(.46,.36,.31),.56);}
+ if(alert){m=vWarn==1?vec3(1.,.21,.29):(vWarn==2?vec3(1.,.69,.17):mix(m,vec3(.48,.58,.65),.78));}
+ vec3 l0=normalize(vec3(-.42,.64,.62));
+ float a=max(0.,dot(l0,N));
+ float f=max(0.,dot(normalize(vec3(.8,.33,.45)),N));
+ float rim=pow(1.-clamp(abs(N.z),0.,1.),3.);
+ vec3 col=m*(.56+.38*a+.13*f+.07*N.y)+vec3(.06,.085,.10)*rim+.07*pow(max(0.,dot(normalize(l0+vec3(0.,0.,1.)),N)),38.);
+ if(showWire){vec3 g=smoothstep(vec3(0.),1.18*fwidth(wirePos),wirePos);col*=.54+.46*min(min(g.x,g.y),g.z);}
+ color=vec4(col,1.);
+}</script>
+<script>
+gl.attachShader(prog,shader(gl.VERTEX_SHADER,$('vert').textContent));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,$('frag').textContent));gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+const uni=Object.fromEntries('r u b ctr axis pivot travel scale offset angle zmax faceted plane palette clay showWire alert'.split(' ').map(n=>[n,gl.getUniformLocation(prog,n)]));
+const pal=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pal);gl.uniform1i(uni.palette,0);
+function setColors(){
+ const h=Math.ceil(colors.length/256),mem=new Uint8Array(h*1024);
+ for(let i=0;i<colors.length;i++)mem.set([...rgb(colors[i]).map(x=>Math.round(x*255)),255],4*i);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,h,0,gl.RGBA,gl.UNSIGNED_BYTE,mem);
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+ pieces.forEach(o=>{if(o.dot)o.dot.style.background=colors[o.prefix]})
+}
+function mesh(o){
+ const vs=arr(o.v,Float32Array),fs=arr(o.f,Uint32Array),ns=arr(o.normals,Int8Array),cs=arr(o.cid,Uint16Array),marks=arr(o.warn,Uint8Array);
+ if(vs.length!==o.vc*3||fs.length!==o.fc*3)throw Error('网格数据不完整');
+ o.order=arr(o.face_order,Uint32Array);o.lengths=arr(o.ray_mm,Float32Array);
+ if(o.order.length!==o.lengths.length||o.order.length!==o.opp+o.edges)throw Error('短射线记录不完整');
+ if(o.order.length){o.sampleVertices=vs;o.sampleFaces=fs}
+ const buf=new Float32Array(fs.length*11);
+ let lo=[Infinity,Infinity,Infinity],hi=lo.map(i=>-i);
+ for(let i=0;i<vs.length;i+=3){
+  for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],vs[i+k]);hi[k]=Math.max(hi[k],vs[i+k])}
+ }
+ o.corners=Array.from({length:8},(_,i)=>lo.map((x,j)=>i&(1<<j)?hi[j]:x));
+ for(let j=0;j<fs.length;j+=3){
+   const a=vec(vs,fs[j]),b=vec(vs,fs[j+1]),c=vec(vs,fs[j+2]);
+   const n=unit(cross(sub(b,a),sub(c,a)));
+   for(let k=0;k<3;k++){
+     const s=mul(vec(ns,fs[j+k]),1/127),p=(j+k)*11;
+     buf.set(vec(vs,fs[j+k]),p);
+     buf.set(dot(s,n)>.824?s:n,p+3);
+     buf.set(n,p+6);buf[p+9]=cs[j/3];buf[p+10]=marks[j/3]
+   }
+ }
+ o.vao=gl.createVertexArray();gl.bindVertexArray(o.vao);
+ const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+ gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+ [3,3,3,1,1].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,44,[0,12,24,36,40][i])});
+ gl.bindVertexArray(null);
+ o.angle=0;
+ o.pivot=o.turn?o.turn.center:[0,0,0];o.axis=o.turn?unit(o.turn.axis):[1,0,0]
+}
+pieces.forEach(mesh);
+let rayFocus=null;
+let pick=-1,zoom=1,yaw=0,tilt=0,pan=[0,0],phase=0,homeYaw,homeTilt;
+const single=pieces.length===1;
+homeYaw=pieces[0].bottom?0:single?-22:16;homeTilt=pieces[0].bottom?-90:single?9:7;
+function rad(d){return d*Math.PI/180}
+function spin(x,o){
+ if(!o.angle)return x;
+ const s=Math.sin(o.angle),c=Math.cos(o.angle),p=sub(x,o.pivot),v=o.axis;
+ return add(o.pivot,add(mul(v,dot(v,p)*(1-c)),add(mul(p,c),mul(cross(v,p),s))))
+}
+function bounds(pts){
+ const low=[0,1,2].map(i=>Math.min(...pts.map(p=>p[i]))),high=[0,1,2].map(i=>Math.max(...pts.map(p=>p[i])));
+ return [low,high,mul(add(low,high),.5)]
+}
+function project(){
+ const ratio=Math.min(window.devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight;if(!(w*h))return;
+ const wi=Math.round(w*ratio),ht=Math.round(h*ratio);
+ if(cv.width!==wi||cv.height!==ht){cv.width=wi;cv.height=ht}
+ gl.viewport(0,0,wi,ht);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const yn=rad(yaw),pn=rad(tilt),cs=Math.cos(yn),sn=Math.sin(yn),cp=Math.cos(pn),sp=Math.sin(pn);
+ const r=[cs,sn,0],b=[sn*cp,-cs*cp,sp],u=cross(b,r);
+ const shown=pick<0?pieces:[pieces[pick]],corners=[];
+ for(const o of shown){
+   o.offset=pick>=0?[0,0,0]:o.steps.reduce((d,x,j)=>add(d,mul(x,limit(phase*data.steps-j))),[0,0,0]);
+   corners.push(...o.corners.map(p=>add(spin(p,o),o.offset)))
+ }
+ const [lo,hi,mid]=bounds(corners);
+ const far=Math.max(1,Math.hypot(...sub(hi,lo))*1.5);
+ const [x,y]=[r,u].map(a=>Math.max(...corners.map(p=>Math.abs(dot(sub(p,mid),a)))));
+ const active=rayFocus&&rayFocus.i===pick&&$('marks').checked?rayFocus:null;
+ const scale=active?Math.min(w,Math.max(150,h-112))/active.span*zoom:Math.min((w-30)/(2*x||1),Math.max(75,h-120)/(2*y||1))*.92*zoom;
+ const anchor=active?spin(active.pt,pieces[pick]):mid;
+ for(const [key,val] of Object.entries({r,u,b,ctr:anchor}))gl.uniform3fv(uni[key],val);
+ gl.uniform2f(uni.scale,scale*2/w,scale*2/h);gl.uniform2f(uni.offset,pan[0],pan[1]);gl.uniform1f(uni.zmax,far);
+ gl.uniform1i(uni.faceted,$('flat').checked);gl.uniform1i(uni.clay,$('clay').checked);gl.uniform1i(uni.showWire,$('wire').checked);gl.uniform1i(uni.alert,$('marks').checked);
+ const plane=[0,0,0,1],k=+$('clip').value;
+ if(k>=0){plane[k]=$('flip').checked?-1:1;plane[3]=(lo[k]+(hi[k]-lo[k])*(+$('cut').value/100))*plane[k]}
+ if(active&&$('nearCut').checked&&k<0){plane.splice(0,4,...b,dot(b,anchor)+.035)}
+ gl.uniform4fv(uni.plane,plane);
+ for(const o of shown){
+   gl.uniform3fv(uni.travel,o.offset);gl.uniform3fv(uni.pivot,o.pivot);gl.uniform3fv(uni.axis,o.axis);gl.uniform1f(uni.angle,o.angle);
+   gl.bindVertexArray(o.vao);gl.drawArrays(gl.TRIANGLES,0,o.fc*3)
+ }
+ const unit=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000].filter(v=>v*scale<=Math.min(112,w*.22)).at(-1)||.01;
+ $('bar').style.width=Math.min(unit*scale,w*.30)+'px';txt('length',unit+' mm');
+ const a=shown.reduce((n,o)=>n+o.opp,0),d=shown.reduce((n,o)=>n+o.edges,0);
+ const complete=shown.every(o=>o.rays===o.fc);
+ txt('wall',(complete?'逐面':'抽样')+' '+data.limit+' mm　·　对向 '+a+'　锐边 '+d);
+ $('wall').title='每个选中面从质心发一条射线。无有效对面的射线 '+shown.reduce((s,o)=>s+o.unresolved,0)+' 条。';
+ const focusOn=$('marks').checked&&(a+d)>0;
+ $('locator').hidden=!focusOn;$('aim').hidden=!!active;$('located').hidden=!active;$('target').hidden=!active;
+ if(active){$('target').style.left=w*(1+pan[0])*.5+'px';$('target').style.top=h*(1-pan[1])*.5+'px'}
+ txt('legend',$('marks').checked?'薄点按命中三角面标色，局部窄纹也可能被标出。':pick>=0?pieces[pick].name:'');
+ if(data.steps){
+   const f=phase*data.steps;
+   $('phase').value=phase*100;
+   txt('stepnum',Math.min(data.steps,Math.ceil(f-.00001))+' / '+data.steps+'　'+Math.round(phase*100)+'%');
+   const j=limit(Math.ceil(f-.00001)-1,0,data.steps-1);
+   const moving=pieces.filter(o=>Math.hypot(...o.steps[j])>.001).map(o=>o.name);
+   txt('pathhint',(phase?'本步　':'先退出　')+moving.join('、'));
+ }
+ pieces.forEach(o=>{if(o.range){o.range.value=Math.round(o.angle*180/Math.PI);o.readout.textContent=o.range.value+'°'}});
+}
+function zeroAngles(){pieces.forEach(o=>o.angle=0)}
+function choose(i){
+ rayFocus=null;$('nearCut').checked=false;
+ pick=i;pan=[0,0];zoom=1;txt('focus',i<0?'全部':pieces[i].name);
+ pieces.forEach((o,j)=>o.btn.classList.toggle('now',i===j));$('all').classList.toggle('now',i<0);
+ $('steps').hidden=!data.steps||pick>=0;
+ $('joints').hidden=!pieces.some((o,j)=>o.turn&&(pick<0||j===pick));
+ pieces.forEach((o,j)=>{if(o.controls)o.controls.hidden=pick>=0&&j!==pick});
+ const rec=i<0?null:pieces[i];
+ $('stl').hidden=!rec?.stl;if(rec?.stl)$('stl').href=rec.stl;
+ txt('piece',rec?rec.mm.map(a=>num(a)).join(' × ')+' mm · '+rec.fc.toLocaleString()+' 面 · '+num(rec.volume/1000,3)+' cm³':'数字为短射线提示数。点击零件可放大并单独核对。');
+ project()
+}
+pieces.forEach((o,i)=>{
+ const btn=document.createElement('button');btn.className='select';btn.title=o.name;
+ const d=document.createElement('i'),n=document.createElement('span'),tag=document.createElement('em');
+ o.dot=d;o.btn=btn;n.textContent=o.name;tag.textContent=(o.edges+o.opp)||'✓';tag.className=o.opp?'red':o.edges?'gold':'';
+ btn.append(d,n,tag);btn.onclick=()=>choose(pick===i?-1:i);$('list').append(btn);
+ if(o.turn){
+   const p=document.createElement('div'),l=document.createElement('div'),a=document.createElement('span'),range=document.createElement('input'),q=document.createElement('output');
+   p.className='tight';l.className='titlebar';l.append(a,q);a.textContent=o.name;
+   range.type='range';range.min=-o.turn.range;range.max=o.turn.range;range.step=1;range.value=0;range.setAttribute('aria-label',o.name+'转角');
+   p.append(l,range);$('sliders').append(p);o.range=range;o.readout=q;o.controls=p;
+   range.oninput=()=>{phase=0;o.angle=rad(+range.value);project()};
+ }
+});
+txt('flexlabel',data.motion?'两膝逐度抽查 '+data.motion.toLocaleString()+' 组。转动时先回装配位。':'轴向动作预览，碰撞与松紧请另做复核。');
+function step(n){zeroAngles();phase=limit(n);project()}
+$('zero').onclick=()=>step(0);$('full').onclick=()=>step(1);
+$('phase').oninput=e=>step(+e.target.value/100);
+$('next').onclick=()=>step(phase>=1?0:(Math.floor(phase*data.steps+.0001)+1)/data.steps);
+$('all').onclick=()=>choose(-1);
+function inspectRay(i, j=0, category=0){
+ if(!pieces[i]||pieces[i].order.length===0)return;
+ if(pick!==i)choose(i);
+ zeroAngles();phase=0;$('clip').value=-1;$('cut').hidden=true;$('marks').checked=true;
+ const o=pieces[i],length=o.order.length;
+ let f0=category===2?o.opp:0, f1=category===1?o.opp:length;
+ if(f0>=f1){category=0;f0=0;f1=length}
+ j=((j-f0)%(f1-f0)+(f1-f0))%(f1-f0)+f0;
+ const k=o.order[j],vv=o.sampleVertices,ff=o.sampleFaces;
+ const a=vec(vv,ff[k*3]),b=vec(vv,ff[k*3+1]),c=vec(vv,ff[k*3+2]);
+ const pt=mul(add(a,add(b,c)),1/3),n=unit(cross(sub(b,a),sub(c,a)));
+ const span=Math.max(1.4,Math.min(24,Math.max(...[sub(a,b),sub(a,c),sub(c,b)].map(v=>Math.hypot(...v)))*2.35),data.limit*5);
+ yaw=Math.atan2(n[0],-n[1])*180/Math.PI;tilt=Math.asin(limit(n[2],-1,1))*180/Math.PI;
+ zoom=1;pan=[0,0];rayFocus={i,j,k,pt,n,span,category};
+ $('rayKind').value=String(category);
+ $('rayKind').options[1].disabled=!o.opp;$('rayKind').options[2].disabled=!o.edges;
+ txt('rayInfo',(j<o.opp?'对向':'锐边')+'  '+(j+1)+' / '+length+'　·　面 '+(k+1)+'　·　'+o.lengths[j].toFixed(4)+' mm');
+ $('target').style.color=j<o.opp?'#ff7181':'#ffbe46';
+ txt('rayAt','质心  '+pt.map(s=>s.toFixed(3)).join('  /  ')+' mm');
+ project()
+}
+function showSuspect(){
+ const first=pick<0?pieces.findIndex(o=>o.opp>0):pick;
+ inspectRay(first<0?pieces.findIndex(o=>o.edges>0):first)
+}
+$('aim').onclick=showSuspect;
+$('rayMinus').onclick=()=>{if(rayFocus)inspectRay(pick,rayFocus.j-1,rayFocus.category)};
+$('rayPlus').onclick=()=>{if(rayFocus)inspectRay(pick,rayFocus.j+1,rayFocus.category)};
+$('rayKind').onchange=()=>{if(rayFocus){const cat=Number($('rayKind').value);inspectRay(pick,cat===2?pieces[pick].opp:0,cat)}};
+$('rayClose').onclick=()=>view(homeYaw,homeTilt);
+$('nearCut').oninput=project;
+function view(a,b){rayFocus=null;$('nearCut').checked=false;yaw=a;tilt=b;zoom=1;pan=[0,0];project()}
+function reset(){
+ $('clip').value=-1;$('cut').hidden=true;$('cut').value=50;phase=0;zeroAngles();
+ for(const id of ['flat','wire','clay','marks','flip'])$(id).checked=false;
+ yaw=homeYaw;tilt=homeTilt;choose(-1)
+}
+$('reset').onclick=reset;
+document.querySelectorAll('[data-dir]').forEach(a=>a.onclick=()=>view(...a.dataset.dir.split(',').map(Number)));
+for(const id of ['flat','wire','clay','marks','flip','cut'])$(id).oninput=project;
+$('marks').oninput=()=>{if(!$('marks').checked&&rayFocus)view(homeYaw,homeTilt);else project()};
+$('clip').onchange=()=>{$('nearCut').checked=false;$('cut').hidden=$('clip').value==='-1';project()};
+$('nearCut').onchange=()=>{if($('nearCut').checked){$('clip').value=-1;$('cut').hidden=true}project()};
+const inputs=[];
+for(let i=0;i<colors.length;i++){
+ if(i>160){const note=document.createElement('small');note.textContent='当前只列前 161 色，其余请在 Blender 编辑。';$('pal').append(note);break}
+ const f=document.createElement('input');f.type='color';f.value=colors[i];f.setAttribute('aria-label','预览色 '+colors[i]);f.title=f.value;
+ f.oninput=()=>{colors[i]=f.value.toUpperCase();f.title=f.value;setColors();project()};
+ inputs.push(f);$('pal').append(f)
+}
+$('orig').onclick=()=>{colors.splice(0,colors.length,...data.colors);inputs.forEach((a,j)=>{a.value=colors[j];a.title=a.value});setColors();project()};
+$('csv').onclick=()=>{
+ const lines=['编号,颜色名,原始 HEX,替换 HEX,自有耗材名'];
+ colors.forEach((c,i)=>lines.push([i+1,'试色'+(i+1),data.colors[i],c,''].join(',')));
+ const u=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
+ const a=document.createElement('a');a.href=u;a.download=data.title+' · 替换色卡.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)
+};
+let drag;
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.button===2||e.shiftKey]};
+cv.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ if(drag[2])pan=[pan[0]+dx*2/cv.clientWidth,pan[1]-dy*2/cv.clientHeight];
+ else{yaw-=dx*.44;tilt=limit(tilt+dy*.42,-90,90)}
+ drag[0]=e.clientX;drag[1]=e.clientY;project()
+};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
+cv.onwheel=e=>{e.preventDefault();zoom=limit(zoom*Math.exp(-e.deltaY*.00125),.24,24);project()};
+cv.ondblclick=()=>view(homeYaw,homeTilt);
+setColors();reset();new ResizeObserver(project).observe(stage);
+const deep=/^#spot=(\d{1,5})(?:-(\d{1,7}))?$/.exec(location.hash);
+if(deep)inspectRay(Number(deep[1])-1,Number(deep[2]||1)-1);
+if(location.hash==='#thin'){$('marks').checked=true;project()}
+if(location.hash==='#apart'&&data.steps)step(1);
+if(location.hash==='#fold'&&pieces.some(o=>o.turn)){pieces.filter(o=>o.turn).forEach((o,i)=>o.angle=rad((i%2?.45:.82)*o.turn.range));project()}
+document.body.dataset.loaded="yes"
+</script></html>

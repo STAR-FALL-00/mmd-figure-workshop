@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>四视检视 · MMD 手办工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111823;color:#e9eff7;font:16px/1.6 "Microsoft Yahei UI",system-ui,sans-serif}main{height:100dvh;display:grid;grid-template-columns:324px 1fr}aside{padding:32px 24px 15px;background:#182230;overflow:auto;border-right:1px solid #34455e}header{letter-spacing:.2em;color:#81dcd0;font-size:14px}h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere;margin:12px auto 18px}
+p,small{color:#a5bad1;font-size:14px}button{background:#243348;border:1px solid #354760;color:#e2eafa;border-radius:7px;padding:9px 11px;cursor:pointer;font:inherit;font-size:15px;transition:.15s}button:hover{border-color:#8ad8ce}button.on{background:#94e2d4;color:#0e2530;border-color:transparent}nav,.line{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px auto 16px}.line{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}input{width:100%;accent-color:#89d8d2}section{display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(#2b394c,#111823);overflow:hidden;touch-action:none;cursor:crosshair}#art{position:relative;will-change:transform}img{position:absolute;display:block;width:100%;height:100%;left:0;top:0;pointer-events:none;user-select:none}#bar{position:absolute;top:0;height:100%;border-right:1px solid #8ae9dc;box-shadow:0 0 6px #25374f;pointer-events:none}#bar:after{content:'↔';position:absolute;top:52%;left:0;transform:translate(-50%,-50%);padding:2px 7px;color:#142531;background:#87dfd1;border-radius:7px}#hud{position:absolute;bottom:14px;left:50%;transform:translate(-50%,0);padding:5px 16px;color:#cedbed;background:#101620db;border-radius:8px;font-size:14px;white-space:nowrap}footer{border-top:1px solid #33465f;padding-top:14px;color:#98abc3;font-size:12px}hr{border:none;border-bottom:1px solid #34455e;margin:18px 0}@media(max-width:750px){main{grid-template:1fr minmax(165px,30vh)/1fr}aside{grid-row:2;padding:10px 12px}h2,header,aside>p,hr{display:none}nav{grid-template-columns:repeat(4,1fr);margin:0 0 5px}button{font-size:13px;padding:5px}.line{margin:4px 0}#hud{font-size:11px}}
+</style><main>
+<aside><header>MMD 手办工坊</header><h2 id="title"></h2><small>视角　1 – 4</small><nav id="tabs"></nav><small>表面</small><div class="line" id="modes"></div>
+<small>前景层</small><div class="line" id="ways"></div><input aria-label="对比比例" id="split" type="range" min="0" max="100" value="50">
+<div class="line"><button id="reset">复位</button><button id="blink">按住看底图</button></div><hr>
+<p>左右拖动对比，滚轮缩放。放大后按住右键或 Shift 拖动平移。空格按住看底图，双击复位。</p>
+<p id="desc"></p><footer id="credit"></footer></aside>
+<section id="viewer"><div id="art"><img id="bottom" alt="底图"><img id="top" alt="比对图"><div id="bar"></div></div><div id="hud"></div></section></main>
+<script>
+const data=/*MFW_DATA*/, el=x=>document.getElementById(x), keys=Object.keys(data.views), modes=data.modes, view=el('viewer'), art=el('art'),sl=el('split')
+let k=keys[0],m=0,way=0,z=1,x=0,y=0,blink=false,drag=null
+function btn(parent,text,action){let b=document.createElement('button');b.textContent=text;b.onclick=action;el(parent).appendChild(b)}
+function highlight(p,i){Array.from(el(p).children).forEach((b,n)=>b.classList.toggle('on',n===i))}
+function resize(){let a=data.views[k],r=Math.min((view.clientWidth-10)/a.w,(view.clientHeight-16)/a.h);art.style.width=a.w*r+'px';art.style.height=a.h*r+'px';art.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
+function render(){
+ const a=data.views[k],p=Number(sl.value),m0=modes[m],m1=modes[(m+1)%modes.length],base=a.ref||a[m1[0]],left=a.ref?'原参考':m1[1]
+ if(el('bottom').src!==base)el('bottom').src=base;if(el('top').src!==a[m0[0]])el('top').src=a[m0[0]]
+ el('top').style.clipPath=way===0?'inset(0 0 0 '+p+'%)':'none';el('top').style.opacity=blink?0:(way===1?p/100:1);el('bar').style.display=way===0&&!blink?'block':'none';el('bar').style.left=p+'%'
+ highlight('tabs',keys.indexOf(k));highlight('modes',m);highlight('ways',way);sl.disabled=way===2
+ el('hud').textContent=a.label+'    ·    '+(blink?left:way===2?m0[1]:way===1?left+'  +  '+m0[1]+'  '+p+'%':left+'    |    '+m0[1])+'    ·    '+z.toFixed(1)+'×'
+ el('desc').textContent=a.ref?'参考截图与模型共用图框。可直接检查外轮廓和相对位置。':'该视角未附参考图，使用另一个显示模式作为底图。'
+ resize()
+}
+function reset(){x=0;y=0;z=1;sl.value=50;render()}
+keys.forEach(v=>btn('tabs',data.views[v].label,()=>{k=v;reset()}))
+modes.forEach(([id,label],i)=>btn('modes',label,()=>{m=i;render()}))
+;['划屏','叠图','单看'].forEach((t,i)=>btn('ways',t,()=>{way=i;render()}))
+sl.oninput=render;el('reset').onclick=reset;view.ondblclick=reset
+function swipe(e){let b=art.getBoundingClientRect();sl.value=Math.min(100,Math.max(0,(e.clientX-b.left)*100/b.width));render()}
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag={x:e.clientX-x,y:e.clientY-y,pan:e.button===2||e.shiftKey||way===2};if(!drag.pan)swipe(e)}
+view.onpointermove=e=>{if(!drag)return;if(!drag.pan)return swipe(e);x=e.clientX-drag.x;y=e.clientY-drag.y;resize()}
+view.onpointerup=view.onpointercancel=()=>drag=null;view.oncontextmenu=e=>e.preventDefault()
+view.onwheel=e=>{e.preventDefault();let b=view.getBoundingClientRect(),p=e.clientX-b.x-b.width/2,q=e.clientY-b.y-b.height/2,f=Math.max(1,Math.min(14,z*Math.exp(-e.deltaY*.0015)))/z;x=p-(p-x)*f;y=q-(q-y)*f;z*=f;if(z===1)x=y=0;render()}
+el('blink').onpointerdown=()=>{blink=true;render()};window.addEventListener('pointerup',()=>{if(blink){blink=false;render()}})
+onkeydown=e=>{if(e.code==='Space'){e.preventDefault();blink=true;render()}if('1234'.includes(e.key)){k=keys[+e.key-1];reset()}}
+onkeyup=onblur=()=>{blink=false;render()};onresize=resize
+el('title').textContent=data.title;el('credit').textContent=data.credit;render()
+</script></html>

@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+id = "mmd_figure_workshop"
+version = "1.1.0"
+name = "MMD 手办工坊"
+tagline = "Pose PMX figures, make shells, decals, joints and 3MF kits"
+maintainer = "MMD Figure Workshop contributors"
+type = "add-on"
+website = "https://github.com/STAR-FALL-00/mmd-figure-workshop"
+tags = ["Animation", "Mesh", "Rigging", "Import-Export", "Physics"]
+blender_version_min = "5.3.0"
+platforms = ["windows-x64"]
+license = ["SPDX:GPL-3.0-or-later"]
+wheels = [
+  "./wheels/lib3mf-2.5.0-py3-none-win_amd64.whl",
+  "./wheels/manifold3d-4.0.0-cp313-cp313-win_amd64.whl",
+  "./wheels/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+  "./wheels/shapely-2.2.0-cp313-cp313-win_amd64.whl",
+]
+
+[permissions]
+files = "Read local models and output parts to a chosen directory"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", ".git/", ".svn/", "*.blend1", "*.zip", "pose_spring/blender_manifest.toml"]

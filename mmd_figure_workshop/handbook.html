@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang=zh-Hans><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>操作手册 · MMD 手办工坊 1.1 / 随骨 1.1</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#20323a;--key:#136e66;--line:#dce5e2;--sub:#50656a;--soft:#f5f7f6;--warm:#8b4d21}
+body{margin:0;color:var(--ink);background:white;font:16px/1.78 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+main{max-width:1260px;padding:0 3vw 4em;margin:auto;display:grid;grid-template-columns:258px minmax(0,1fr);gap:4.6vw}nav{position:sticky;top:0;padding:36px 3px 20px;height:100vh;overflow:auto}
+nav a{display:block;padding:5px 10px;color:var(--sub);text-decoration:none;border-radius:8px;font-size:14px}[hidden]{display:none!important}nav a.on,nav a:hover{background:#e4f3ef;color:var(--key);font-weight:bold}
+label,.k{font-weight:700;color:var(--key);font-size:12px;letter-spacing:1.5px;display:block}
+input{width:100%;padding:12px 10px;border:1px solid #cddbd7;border-radius:9px;font:inherit;font-size:14px;margin:14px 0}::selection{background:#bbe5de}
+section{padding:2.1em 0 1.6em;border-bottom:1px solid var(--line);scroll-margin-top:0px}
+h1{font-size:clamp(27px,4.2vw,47px);line-height:1.25;letter-spacing:-1px;margin:.35em 0}
+h2{font-size:25px;line-height:1.4;margin:.3em 0 .65em}
+h3{font-size:18px;margin:1.3em 0 .4em}p{margin:.6em 0}ol,ul{padding-left:1.45em}li{margin:.45em 0}
+b,a{color:var(--key)} small{display:block;color:var(--sub);font-size:.83em}nav small{margin:16px 9px} code,kbd,pre{font:14px/1.65 Consolas,monospace;background:var(--soft);border-radius:6px;padding:3px 6px;overflow-wrap:anywhere}
+pre{background:#173034;color:#eef6f1;padding:18px;white-space:pre-wrap}
+.note{background:#fff5e8;color:#78451a;padding:.8em 1.1em;border-left:3px solid #dc9559;margin:1em 0}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}.routes a{text-decoration:none;padding:14px 16px;background:#edf6f2;border-radius:10px;font-weight:bold}.routes a:hover{background:#d9eee5}.routes small{font-weight:400;margin-top:4px}
+table{width:100%;border-spacing:0;font-size:15px;text-align:left}th{background:var(--soft)}td,th{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}td:first-child{min-width:6.5em;font-weight:bold}#msg{padding:36px 0}#links{margin-top:.35em}
+@media(max-width:840px){main{display:block;padding:0 6vw}nav{position:static;height:auto;padding-bottom:0}nav a{display:inline-block;margin-right:5px;font-size:13px}nav small{display:none}section{padding:1.6em 0} .routes{grid-template-columns:1fr}}
+@media print{body{font-size:10.5pt}main{display:block}nav{display:none}section[hidden]{display:block!important}section{padding:14pt 0}table{font-size:10pt}li,tr,pre,.note,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{text-decoration:none}pre{white-space:pre-wrap;color:black}}
+</style>
+<main><nav><label for=q>MMD &nbsp; / &nbsp; 操作手册</label><input type=search id=q placeholder="搜索关键字，如 袜套、球窝"><div id=links></div><small>Blender 5.3.1 · Windows x64<br>工坊 1.1　随骨 1.1<br>按 Ctrl + P 可打印全部</small></nav>
+<article><p id=msg hidden>没有匹配内容。试试“切割”“手指”或“水贴”。</p>
+<section id=home data-nav="00　先选一条路线"><span class=k>FIGURE WORKSHOP　/　01</span><h1>从一张姿势图到桌上的零件</h1>
+<p>工坊和随骨面板标题的 <b>▶</b> 由你点击后在浏览器打开 GitHub 的视频索引。工坊的 <b>?</b> 打开这份离线手册。带本机教学目录的版本会优先使用本地教学文件。插件加载和建模无需访问网络。</p>
+<p>先保住原型，选一小段试穿，再决定哪些线条做成实体。用右侧栏的九个步骤随时回到前一环节。点击下方目标查看对应操作。</p>
+<div class=routes>
+<a href="#start">从原包开始<small>多版本选择、贴图和原始 UV</small></a><a href="#pose">让姿势贴近照片<small>四视标记、手指检查、白模比对</small></a>
+<a href="#spring">让发束和飘带自然落下<small>实时拖动、碰撞与 Blender 原生刚体</small></a><a href="#coat">让袜套可以单独套上<small>完整内体加薄壳，或局部合为一件</small></a>
+<a href="#design">立起有棱角的图案<small>描线、平顶凸纹和凹刻</small></a><a href="#paper">把图案贴回成品<small>毫米纸样、曲面定位和 A4 印稿</small></a>
+<a href="#join">分件和放底座<small>胶接、圆销、D 形销，跨间隙挂件</small></a><a href="#joint">做可动手办<small>关节、支架和运动范围</small></a>
+</div><p class=note>新角色需自己校对骨位、选区、壳厚与连接点。模型资料可能缺失，被服装遮挡的身体尤其需要补形。这里的输出是几何文件、数字验算和纸样，实物强度、松紧及附着力仍需实测。</p></section>
+<section id=start data-nav="01　安装、导入与提图"><span class=k>01　/　导入</span><h2>保留原件，建一份能回头改的工程</h2>
+<p>在 Blender 偏好设置中用“从磁盘安装”选 <code>mmd_figure_workshop-1.1.0.zip</code>。包含手办工坊、随骨、实体检视和试色台。只需摆姿可单装 <code>pose_spring-1.1.1.zip</code>。旧的随骨 1.0 请先停用。视频中的启动器、角色、原包与四视校准数据属于演示工程，扩展 ZIP 仅含程序、依赖及说明。</p>
+<ol><li>在 3D 视口按 <kbd>N</kbd>，进入 <b>手办工坊 → 01 导入</b>。先指定输出根目录，再选择 .pmx 或压缩包。点「扫包」核对清单，明确选中要用的服装版本。只需原图和 UV 时点「只提取贴图与 UV」。</li>
+<li>设置每 PMX 单位的实际毫米数，默认 10。点「导入所选版本」，核对角色高度和朝向。查看提取的原始说明、贴图清单和 SVG，检查缺图。源单位和 Blender 单位分开换算，避免重复乘以 10 或 1000。</li>
+<li>在「显示层、表情和贴图」中处理隐藏层。多套衣装同时出现时另建材质对照层，先确认材质对应。若已有可信的 Blender 绑定，请选中网格后「接入当前网格」。查看对象和原作信息并补齐署名。</li>
+<li>点工程行的保存图标。系统按独立工作目录保存 .blend；同文件中的其他场景也会保存。模板入口以未保存副本打开。复用时用自己的输出目录，避免把源工程当成工作文件。</li></ol>
+<p>PMX 读取骨架、权重、顶点表情、UV、原始刚体与关节记录。SDEF、QDEF 按线性蒙皮近似，复杂 IK、附加变换和特殊着色要与原效果对照。通用模型库可从「空工程与模型库」清点，逐包检查缺图。只接入可信来源的 .blend。</p></section>
+<section id=pose data-nav="02　参考对位和双手"><span class=k>02　/　摆姿</span><h2>左右按角色本人判断</h2>
+<ol><li>打开 <b>参考对位</b>，按正面、角色右侧、背面、角色左侧指定参考图，建立四视相机。正面人物右手位于画面左侧。切到各视角，调整叠图、缩放和偏移，点「应用」。先校准头脚高度与地线。</li>
+<li>在手工标记页按图点关节位置。本机配有识别环境时可先生成候选，重点复核手腕、膝、踝和被翅膀遮挡的点。遮挡时取消误检，不凭空接受低置信度点。下载标记 JSON，回到 Blender 选择它，点「应用标记并比较误差」。</li>
+<li>检查侧视的腿前后次序、肩肘平面、腕折角及手掌朝向。单张图约束不到的深度要另调。像素误差下降只说明所选位置更接近投影。人形起点还可从「站姿与手」试重心预设，会重摆骨架，请先另存姿势。</li>
+<li>右手轻靠肩带时先调整肘与腕，再让食指和小指有不同弯曲量。垂下的左手从顺着前臂的腕角开始，用「放松」再微调。点「手指交叠检查」，可在姿势模式「拖腕退让」。从手背、掌侧和正侧面各看一次；零相交不代表接触自然。</li>
+<li>点「生成贴图与白模检视页」，用分割线对齐轮廓。满意后 <b>读写 → 另存姿势</b>，再「定格」得到独立网格。带修正数据的 JSON 与同名配套数据一起保留。跨模型请重新对位。</li></ol>
+<p class=note>「原件」显示绑定网格，保留当前姿势。「回到静止姿势」会改变姿势。「定格」保留当前变形和 UV，后续还需按实际选区建壳。</p></section>
+<section id=spring data-nav="03　随骨与原生刚体"><span class=k>03　/　随骨</span><h2>先处理一束头发，再扩展碰撞范围</h2>
+<p>已有骨架时按 <kbd>N</kbd> 切到独立的「随骨」，选中骨架，进入姿势模式，先存全身姿势。工坊导入的 PMX 可用「03 随骨 → 从原始 PMX 匹配代理」。每根骨使用一个主代理，检查碰撞组及半径。</p>
+<table><tr><th>方式</th><th>动作与检查</th></tr>
+<tr><td>手动拖腕</td><td>展开「MMD / 手臂与手指」。拖动手腕时左键移动，滚轮改深度，Shift 微调，Esc 放弃。确认肘的弯曲方向及拇指朝向。</td></tr>
+<tr><td>随骨解算</td><td>给头肩设固定碰撞体，发束、裙摆、飘带设摆动代理。记录造型为回弹目标。实时预览时拖一根摆动骨，看放手后是否回落。检查碰撞范围，过硬先调回弹，抖动时调阻尼。保留或撤回预览后再保存。静态作品可直接沉降求稳。</td></tr>
+<tr><td>原生刚体</td><td>退出实时预览和代理编辑。选短链、勾选仅选骨、从 42 帧开始。建独立试算场景，逐帧查看固定端、活动体及约束。回写末帧或逐帧烘焙，结果位于副本。按 PMX 记录建试算需原始导入数据。</td></tr></table>
+<p>原生刚体以当前帧为起点，固定端不追随源动画。回写保留骨长，映射旋转。实时碰撞代理与刚体都无法完整模拟布料褶皱。衣服、袖边、发饰与指尖仍要目视核对。</p></section>
+<section id=coat data-nav="04　分层、穿衣 A / B"><span class=k>04　/　衣装</span><h2>先取面，再决定从哪一侧补厚</h2>
+<p>选择原网格，先用「材质编号」筛选，再用「相连岛」出清单。连成一片的饰带可以试「折面对开」。按「选面」检查是否带入了后片。也可以在编辑模式手选衣料，把取面方式改为「编辑选面」。</p>
+<ol><li>在「分层」复制成单件，处理确实应该合并的焊缝。保留袖口、领口和预定的拆分线。只有确认应封死的洞才补孔。相邻两环可桥接，完成后检查法线。</li>
+<li>对于单层面，在「做衣壳」选「锁外形，内补厚」，按法线建壳。弯角挤在一起时先分片，近似平面的区域可试沿切面法向。已经闭合的薄翅用「闭合薄件加固」，数值表示增加的总厚度。</li>
+<li>用「定位薄壁」和「定位自交」回查。眼角、发尖和扣环不宜整体重网格。独立饰件尽量保留原始棱线。身体缺面时先补成平顺截面，再以间隙检查衣壳，避免把图案反刻到皮肤上。</li></ol>
+<h3>用同一个筒状面岛试两种做法</h3>
+<p>在「双方案」输入截面起点、壁厚、间隙和开合轴。演练使用白装材质 23，右腿岛 1 从 Z 19.5 mm 开始，左腿岛 2 从 Z 27.5 mm 开始。壁厚目标 0.84 mm，间隙设 0.22 mm。这些值只适用于校准过的原包姿势和尺寸。</p>
+<table><tr><th>方案</th><th>结构与适用条件</th></tr>
+<tr><td>A　独立外壳</td><td>每侧一段连续内体加两片袜壳。先检查内体轮廓，再围合两半壳。双腿段共六件，便于分色。端部有倒扣时用分开的半壳，避免强套。</td></tr>
+<tr><td>B　局部一体</td><td>袜子覆盖的区段直接保留外形成为一件。两侧共两件。省去被遮住的腿芯和内缝，可作为膝铰链的基础。</td></tr></table>
+<p class=note>自动截面补形适合接近竖直的单段筒形网格。肩胸、交叉腋窝、松散多层裙和飘带需要分区处理。没有原始身体网格时，推算的内体只是连续曲面，需侧看修形。</p></section>
+<section id=design data-nav="05a　硬边凸纹与凹刻"><span class=k>05　/　纹样　·　硬边雕刻</span><h2>把纹样边界变成实体台阶</h2>
+<ol><li>选分区，先看去贴图后的白模。原件已有的扣环、穗帽和棱边无需再画。优先挑一片连通、展开后无重叠的面。</li>
+<li>「打开原图描线板」按图描线，编辑宽度与轮廓。保存下载的 JSON，将图案来源设成「像素描线 JSON」，选回文件。也可选择黑白图、透明度或贴图取色。自动明暗提取容易把绘制的阴影带进模型，先查阈值选区。</li>
+<li>设壁厚和凸凹量，选「平顶凸纹」或「凹刻」。在同一选区逐三角形裁出边界，生成侧壁。已有闭合实体可指定另一承载件，确认与图案在同一装配坐标。沿编辑模式的一条边链也能单独做棱线。</li>
+<li>白装后发带用折面 26 / 岛 2 / 37°，试 0.84 mm 底厚，凸凹量 0.32 mm。不补背时理想平面凹刻后只余约 0.52 mm。凹刻演练启用「凹刻时向背面预留槽深」，向内生成总厚 1.16 mm 的底片，保持正面位置。检查背面空间和报告中 backing 的实际抽测结果。已有承载件不会自动加厚。小于稳定线宽的字线可改为水贴。</li></ol>
+<p>后发带雕刻和发带凹刻是两个互斥选项，不要同时叠放输出。视频里的原包一键复现依赖作者本机校准。对自己的模型，应按原始材质、面岛和方向重新定位。</p></section>
+<section id=paper data-nav="05b　UV 展开与水贴"><span class=k>05　/　纹样　·　展开水贴</span><h2>先求纸样尺寸，再回采原贴图</h2>
+<p>PMX 的原始 UV 记录了“到贴图哪里去取色”。它可以有镜像、缩放、重叠与重复，直接按整张贴图打印通常对不上实物。先在毫米空间展平每一片，再根据原 UV 给新纸样上色。</p>
+<ol><li>优先沿衣缝和硬折选一块连通面。使用「三维边长优化 → 等比展开副本」，用「平铺 / 曲面」切换。原 UV 留作取色。近似平面可以选最佳拟合平面。</li>
+<li>查看最大边长变化、重叠面积、翻面数。默认 4% 是数字复核阈值。超出时沿接缝再拆或试自动分片。双曲面无法保证整张无伸缩包覆。</li>
+<li>当实际接收图案的实体已变形，用「投到最终承载面」。选漂浮的眼片等原始图案，指定闭合主体、朝向主体的轴和投影距离。检查裁叠区域，确认眼睛与泪滴等邻接纹理连成期望图案。</li>
+<li>设分辨率、出血、份数和镜像，输出三份 A4 印稿。彩色图、裁线图和白墨遮罩分别使用。默认正向印制，是否镜像按所用转印工艺决定。白图案要用白底介质或可输出白墨的设备。</li>
+<li>纸张按实际大小 100% 输出，关闭自动适应页面。用尺核对标线。先用普通纸核位置、朝向及绕曲，再选水贴、薄膜或其他彩印。检查覆盖、出血与小片边缘。试贴定位层只用于数字预览。</li></ol></section>
+<section id=color data-nav="05c　限色与平面薄片"><span class=k>05　/　纹样　·　限色薄片</span><h2>先看色块分布，再换成自己的耗材色</h2>
+<p>从贴图网格运行「自动提色并生成色卡」。在 CSV 的「替换 HEX」中填 <code>#RRGGBB</code>，保留编号、原始 HEX 和锁定材质信息。回到「按色卡分类」可重做归类，「替换已选件」用于已归类对象。未保留 UV 的实体可从源模型回投，另查未匹配的面。</p>
+<p>选连通衣片，指定薄片总厚，用「制作多色薄片」得到平面实体。图案在负 Z 面，翻到底部查看。白装演练用四种颜色和 0.24 mm 总厚，薄片是单独的平面方案，需按材料验证可弯性、走线和粘接。全身预览用六色。3MF 逐面颜色不等于料槽设置，STL 没有这些面色。</p></section>
+<h3>生成自己的试色台</h3><p>在「纹样 → 限色薄片」先按原图自动提色或按色卡分类。保留原始模型，保持新限色副本为活动网格，点「打开试色台 · 导出离线页」。点三角面查色，点色块换色。「衣料底色」优先读取 CSV 的「底色材质编号」，若未指定则保留已锁定材质，其余按面积最大的颜色估计。可逐项修改。下载 CSV 后，仅更换色值可用「替换已选件」；若改过材质归类，请回到原件「按色卡分类」。页面内含几何与贴图，请勿外传。</p>
+<section id=join data-nav="06　销、胶接、底座"><span class=k>06　/　分件</span><h2>让接缝落在衣边、袖口和袜口</h2>
+<ul><li>选闭合件。把 3D 游标放在目标切面，选好法向。也可用活动骨轴去定向。先查插销所在两侧材料厚度，再定销径、深度、单边间隙与轴向留量。</li>
+<li>圆销可旋转，D 形销提供方向定位，薄小饰件有足够接触面时用平切胶接。使用「跨间隙挂件」时先选活动挂件，再指定承孔主体，游标放在挂件根部内，轴指向主体。点「挂件加销，主体开孔」。</li>
+<li>底座选圆台、椭圆或双阶。依所选网格的最低位置放置，另查鞋底实际接触面积与重心。悬空珠子需连接到真实杆件。可动模型需要足够的支撑范围。</li>
+<li>需要把旧 STL 或 3MF 接回来时从「零件文件」读入，保留装配坐标。多件组合前先分清前后、左右及不同设计版本。合并只用于确实要成为同一实体的相交件。</li></ul></section>
+<section id=joint data-nav="07　可动机构"><span class=k>07　/　可动</span><h2>骨架提供关节中心，机械轴还要校准</h2>
+<ol><li>选骨骼或三维游标作为中心。对肩髋试分体球窝，肘膝试铰链与独立轴。先确认运动平面与周围间隙。对已有闭合肢段使用「在当前闭合件实装铰链」。新生成的轴孔与关节带会改变局部外形。</li>
+<li>给已有活动件时用「给已选活动件指定转轴」。只显示同一方案的相关件。「转到此角度」看位置，再复核与其余可见件的运动。检查两边动作组合，连同裙边和支架一并查。最后「回装配位」。</li>
+<li>腰托的底盘、立杆和夹持尺寸要按模型实际腰围、背饰和重心调整。灵活件、摩擦片、金属轴或胶件要另外选材。不要将仅供参考的软件和刚性件一起输出。</li></ol>
+<p class=note>蕾米示例修改了两侧膝轴。扫描范围 ±60°，步进 1°，共 121 × 121 组。只代表这段配方几何在离散姿势上的测试，不能据此认定整身能动、夹持可靠或打印后有足够阻尼。</p></section>
+<section id=check data-nav="08　网格、路径、交付"><span class=k>08　/　验收</span><h2>最后检查实际交付的网格</h2>
+<ol><li>让一个方案独自可见。喷嘴默认 0.4 mm，薄壁提示默认 0.8 mm。选中要检查的件，运行「检查所选网格」。开边、非流形、零面积、反向、自交、孤立小岛要分开查。闭合体仍可能过薄。</li>
+<li>点「定位薄壁」或「定位自交」，回看选中的区域。留意对向薄点与锐边，射线命中尖角也可能低于阈值。先从正反两侧检查，再决定局部加固、重画、改水贴或修改开合方式。不要仅靠调低阈值消除告警。</li>
+<li>检查所有选中件的交叠。再选中一起移动的子装配，确定从装配位退出的方向、距离，运行「把选中组沿方向退出」。其余可见实体作为障碍物。反向即为装入方向。对任意转轴运动还需另做角度扫描。</li>
+<li>展开「按顺序拆装」。按顺序选组、录入退出、整套复核，使用进度查看中间位置。直线检查含面片连续扫掠，旋转使用离散角度。局部成功不代表完整子装配有插入路径。</li>
+<li>先「回装配位」。选中实际实体后「输出所选件并回读」。看输出目录的 <code>模型复核.json</code>，核对件数、尺寸、闭合和颜色。默认随件生成「实体检视.html」，以实际回读的 3MF 或 STL 为准。可转动、剖切、单看零件、显示薄点或预览替换色。红色为近似对向的短射线，橙色为锐边或斜交。每件不超过 10 万个三角面时，从每个面的质心向内发一条射线，超过时按序号和面积分层检查。没有有效对面的射线单独计数。勾选「薄点定位」，单看一个零件，再点左下「查看短射线」。用上一个、下一个或分类切换位置，遮挡时勾「剖开前方遮挡」。面号从 1 开始，坐标按原装配位计。射线长度只描述当前点，局部纹路宽度、背衬余厚和受力需要分别核对。已录入完整退出序列的组可拖动滑块查看路径。大于 140 万三角面的输出会跳过离线检视页，可按子装配分别输出。页面内嵌几何，仅限本地个人研究。纸样、定位层、姿势原件和只作外观参考的软质部分不应加入刚性零件清单。</li></ol>
+<p class=note>几何回读通过后仍看每件的 review、walls 和装配报告。薄壁抽样、姿势采样、滑动碰撞都有限制。未做切片、未试印。尺寸余量、层间强度、转轴松紧与支撑需要用实际打印条件验证。</p></section>
+<section id=recipes data-nav="09　配方、复用与模板"><span class=k>09　/　配方</span><h2>把验证过的操作保留下来</h2>
+<p>GitHub 的 examples 目录有六份不依赖角色的机械配方。可先从 D 形销切割跑通建项、检查与输出。泡泡配方需要匹配版本的千夏模型包，修改 JSON 的 file 为原包路径，保留版本校验。白装的四视标记、演示用校准与本机套件不随公开版提供。</p>
+<p>选「配方」子页指定工坊目录、输出目录与 JSON。原件接入后可另存模型与取面参数。在文本编辑器里替换输入文件和步骤。下面是一个只保存原网格和预览的配方，路径相对 JSON 文件。</p>
+<pre>{
+  "schema": "mfw.job/1",
+  "title": "原包检查",
+  "input": {"kind":"PMX","file":"我的模型.pmx","member":""},
+  "settings": {"pack":true, "uv":true, "model_mm":10, "nozzle":0.4},
+  "steps": [{"action":"RENDER"},{"action":"SAVE"}]
+}</pre>
+<p>输入还可选择 PARTS、EMPTY 或私有工程的 LOCAL。配方按顺序运行内置动作，配置字段与可用操作见 <code>workflow.py</code>。下载的配方先核对路径、来源、骨名、面岛编号、单位和输出位置。命令行入口见 GitHub 仓库 <code>tools/run_job.py</code>。</p></section>
+<section id=trouble data-nav="10　排错与来源"><h2>遇到问题，先判断发生在哪一步</h2>
+<table><tr><th>现象</th><th>处理方法</th></tr>
+<tr><td>找不到侧栏</td><td>确认鼠标在 3D 视口，按 N。检查安装包平台、Blender 和 Python 版本。独立随骨需选骨架。工坊依赖随 ZIP 提供的 Windows x64 二进制包。</td></tr>
+<tr><td>没有自动候选</td><td>可直接用手工标记。自动候选需要可选的本机 Screenshot-Pose 运行时和 RTMW 文件。未包含模型权重。视图中角色被裁切时先调相机。</td></tr>
+<tr><td>贴图丢失</td><td>先看缺图清单，恢复原包相对路径和同名贴图。检查是否用错服装。压缩包内特殊格式需要本地解压支持，解开到自有目录后再选 PMX。</td></tr>
+<tr><td>白模变圆</td><td>回到有 UV 的原件，查看原始几何。关闭无关的平滑重网格步骤。把纹理阴影与真实几何分开检查，沿棱线拆开后再建壳。</td></tr>
+<tr><td>眉眼不见了</td><td>检查眉、睫毛和瞳孔是纹理、独立平片还是实体。漂浮透明片不适合直接当雕刻。可选择对白模做有边界的薄凸纹，或投到最终脸面再做纸样。</td></tr>
+<tr><td>导出被拦截</td><td>排除机构预览、分解状态、仅供参考件、空选区、来源限制和非闭合网格。不要绕过模型使用规约。若为装配预览先复位，再选中实体。</td></tr></table>
+<h3>制作与归属</h3>
+<p>随骨为独立实现，交互参考<a href="https://www.bilibili.com/video/BV1BuSnzhETv/">荒芜星谷公开的 Auto Physics 演示</a>。不包含原插件代码。扩展代码采用 GPL-3.0-or-later。角色、贴图、模型说明和截图各自保留原作者权益，使用前阅读原包规约。</p>
+<p>本地示例使用用户提供的《绝区零》模型 © miHoYo。<a href="https://www.aplaybox.com/details/model/RnQfAOj9GWJ2">蕾米埃尔-白，模之屋「绝区零」</a>，模型编辑 杏子酱Kyouko。泡泡.pmx 取自千夏包，模型制作 观海子。本地个人研究，禁止二次配布及商用。</p>
+<p>扩展外的延伸阅读可参考 Blender 手册中的<a href="https://docs.blender.org/manual/en/latest/physics/rigid_body/constraints/types/generic_spring.html">通用弹簧约束</a>、<a href="https://docs.blender.org/manual/en/latest/modeling/meshes/editing/uv.html">UV 编辑</a>和<a href="https://docs.blender.org/manual/en/latest/advanced/command_line/extension_arguments.html">扩展命令行</a>。</p><a href="#home">返回开头 ↑</a></section>
+</article></main>
+<script>
+const pages=[...document.querySelectorAll('article section')],field=document.querySelector('#q'),links=document.querySelector('#links'),msg=document.querySelector('#msg');
+for(const p of pages){
+ const a=document.createElement('a');a.href='#'+p.id;a.textContent=p.dataset.nav;links.append(a);
+}
+function filter(){
+ const s=field.value.trim().toLowerCase();
+ pages.forEach((p,i)=>{p.hidden=links.children[i].hidden=!!s&&!(p.innerText+p.textContent+p.dataset.nav).toLowerCase().includes(s)});
+ msg.hidden=pages.some(p=>!p.hidden);document.documentElement.scrollTop=0;onScroll()
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a)return;
+ if(field.value){field.value='';filter()}
+ const p=document.querySelector(a.hash);if(p){e.preventDefault();history.replaceState(null,'',a.hash);p.scrollIntoView();onScroll()}
+});
+function onScroll(){
+ let id=pages.filter(p=>!p.hidden&&p.getBoundingClientRect().top<=120).at(-1)||pages.find(p=>!p.hidden);
+ for(const a of links.children)a.classList.toggle('on',a.hash==='#'+id?.id);
+}
+field.oninput=filter;window.addEventListener('scroll',onScroll,{passive:true});onScroll()
+</script></html>

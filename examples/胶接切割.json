@@ -1,0 +1,56 @@
+{
+ "schema": "mfw.job/1",
+ "title": "胶接切割",
+ "note": "",
+ "input": {
+  "kind": "EMPTY"
+ },
+ "settings": {
+  "position": "CURSOR",
+  "joint": "POST",
+  "stand_h": 94,
+  "base_h": 10,
+  "base_d": 74,
+  "plane_axis": "X",
+  "connector": "GLUE",
+  "pin_d": 3.2,
+  "pin_h": 3.6,
+  "fit": 0.2,
+  "axial": 0.28
+ },
+ "steps": [
+  {
+   "action": "JOINT",
+   "cursor_mm": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "action": "ISOLATE",
+   "use": "01_承重底座"
+  },
+  {
+   "action": "CUT",
+   "cursor_mm": [
+    0,
+    0,
+    -5
+   ]
+  },
+  {
+   "action": "QC"
+  },
+  {
+   "action": "INTER"
+  },
+  {
+   "action": "EXPORT_AS",
+   "arg": "胶接底座"
+  },
+  {
+   "action": "SAVE"
+  }
+ ]
+}

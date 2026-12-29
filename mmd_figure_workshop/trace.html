@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原图描线 · MMD 手办工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161d;color:#ebf3f5;display:grid;grid-template-columns:1fr 326px;grid-template-rows:75px 1fr;height:100dvh;font:14px/1.5 "Microsoft YaHei UI",sans-serif}
+header{grid-column:1/-1;display:flex;gap:18px;align-items:center;padding:0 24px;background:#15232d;border-bottom:1px solid #294153}header b{color:#87dfc7;font-size:16px}h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{min-width:0;min-height:0;position:relative;background-color:#0b1721;background-image:radial-gradient(#1a3442 1.5px,transparent 1.5px);background-size:18px 18px}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+nav,footer{position:absolute;top:14px;left:16px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+footer{top:auto;bottom:15px;pointer-events:none}footer span{padding:5px 12px;background:#182836ed;font-size:13px;border-radius:5px;color:#d3e8ed}
+aside{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:20px;background:#17242e;overflow-y:auto;border-left:1px solid #294153}
+button,input{background:#233644;border:1px solid #3c5061;border-radius:6px;font:inherit;color:#f4f7f8;padding:8px 10px;accent-color:#8de8cb}button{cursor:pointer}button:hover{border-color:#b3f5e3}button:disabled{opacity:.36;cursor:default}.action,.on{background:#89ebcf;border-color:#89ebcf;color:#0a2928;font-weight:700}
+.flex{display:flex;gap:8px;align-items:center}.flex>*{flex:1}hr{border:0;border-bottom:1px solid #32424c;width:100%;margin:0}
+label{display:flex;justify-content:space-between;align-items:center}label input{width:96px}input[type=checkbox]{width:auto}small,p{font-size:13px;line-height:1.65;color:#acc5d1;margin:0}.note{color:#ffd294}#lines{overflow:auto;min-height:107px;max-height:28vh;display:grid;gap:5px}#lines button{text-align:left;font-variant-numeric:tabular-nums}
+#path{word-break:break-all;color:#91e5d3}
+@media(max-width:740px){body{grid-template-columns:1fr;grid-template-rows:65px 1fr 240px}header{gap:6px;padding:0 10px}header b{display:none}header h1{font-size:15px}aside{padding:11px}footer{font-size:11px}nav{gap:4px}nav button{font-size:12px}}
+</style>
+<header><b>手办工坊　 /　原图描线</b><h1 id="title"></h1><button id="load">读入线稿</button><input type="file" accept=".json" hidden id="input"><button class="action" id="save">下载线稿 JSON</button></header>
+<main>
+<canvas id="view"></canvas><nav><button id="fit">适应选区</button><button id="wire">三角面</button><button id="ink" class="on">线稿</button><button id="undo">撤销</button><button id="redo">重做</button></nav>
+<footer><span id="zoom"></span><span id="at">左上角为原点</span><span>滚轮缩放　右键平移</span></footer>
+</main>
+<aside>
+<strong id="total"></strong><small id="path"></small><div class="flex"><button class="action" id="new">＋ 新线</button><button id="end">结束本线</button></div>
+<label>线宽　mm<input id="width" type="number" min=".03" max="30" step=".01"></label>
+<label>轮廓留边　mm<input id="rim" type="number" min="0" max="30" step=".01"></label>
+<div id="lines"></div>
+<div class="flex"><button id="back">撤末点</button><button id="remove">删除本线</button></div><hr>
+<p>单击增加节点，拖动节点调整。按住 Shift 再点可从已有节点继续。Enter 结束，Ctrl + Z 撤销。</p>
+<p>青色边界内是当前选区。线条在这里显示中心线，实体宽度由 Blender 根据曲面尺寸计算。</p>
+<p>将下载的 JSON 选为「线稿」，再点「平顶凸纹」或「凹刻」。</p>
+<small id="note" class="note" role="status"></small><small id="credit"></small></aside>
+<script>
+'use strict';
+const B=/*MFW_DATA*/;
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('2d'),im=new Image(),[l,t,r,b]=B.crop;
+let doc=structuredClone(B.doc),i=doc.paths.length?0:-1,A=1,D=[0,0],pen=null,wire=false,ink=true,hist=[],future=[];
+const xyz=(x,y)=>[(x-l)*A+D[0],(y-t)*A+D[1]],px=e=>{const v=cv.getBoundingClientRect();return [e.clientX-v.left,e.clientY-v.top]},un=([x,y])=>[(x-D[0])/A+l,(y-D[1])/A+t],inside=([x,y])=>x>=l&&x<=r&&y>=t&&y<=b;
+function snapshot(){return JSON.stringify({doc,i})}
+function mark(){hist.push(snapshot());if(hist.length>150)hist.shift();future=[]}
+function historyAction(from,to){if(!from.length)return;to.push(snapshot());({doc,i}=JSON.parse(from.pop()));refresh()}
+function fit(){A=Math.max(.01,Math.min((cv.clientWidth-70)/(r-l),(cv.clientHeight-98)/(b-t)));D=[(cv.clientWidth-(r-l)*A)/2,(cv.clientHeight-(b-t)*A)/2];draw()}
+function draw(){
+ const k=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=A<5;
+ if(im.naturalWidth)g.drawImage(im,D[0],D[1],(r-l)*A,(b-t)*A);
+ g.fillStyle='#05101b8a';g.fillRect(D[0],D[1],(r-l)*A,(b-t)*A);
+ g.beginPath();for (const tri of B.tri){g.moveTo(...xyz(...tri[0]));g.lineTo(...xyz(...tri[1]));g.lineTo(...xyz(...tri[2]));g.closePath()}
+ g.save();g.clip('nonzero');if(im.naturalWidth)g.drawImage(im,D[0],D[1],(r-l)*A,(b-t)*A);g.restore();
+ if(wire){g.lineWidth=1;g.strokeStyle='#abfff9a0';g.stroke()}
+ g.beginPath();for(const [a,c] of boundary){g.moveTo(...xyz(...a));g.lineTo(...xyz(...c))}
+ g.strokeStyle='#78ffe3';g.lineWidth=1.3;g.stroke()
+ if(ink)doc.paths.forEach((p,j)=>{
+    const pts=p.xy.map(q=>xyz(...q));if(!pts.length)return;
+    g.beginPath();g.moveTo(...pts[0]);for(const q of pts.slice(1))g.lineTo(...q);
+    g.strokeStyle='#051822be';g.lineWidth=j===i?5:3.5;g.stroke();
+    g.strokeStyle=j===i?'#ffe397':'#20eed1';g.lineWidth=j===i?2.7:1.7;g.stroke();
+    for(const pt of pts){g.beginPath();g.arc(...pt,j===i?4.2:2.4,0,Math.PI*2);g.fillStyle=j===i?'#ffda83':'#58ebcc';g.fill();g.strokeStyle='#142838';g.lineWidth=1.1;g.stroke()}
+ });
+ $('zoom').textContent=Math.round(100*A)+' %';
+}
+function refresh(){
+ const picked=doc.paths[i],len=doc.paths.filter(p=>p.xy.length>=2).length;
+ $('total').textContent=len+' 条有效线   /   '+doc.pixels.join(' × ')+' px';
+ $('width').value=(picked?.width_mm??doc.width_mm).toFixed(2);$('rim').value=doc.rim_mm.toFixed(2);
+ $('path').textContent=doc.source;$('undo').disabled=!hist.length;$('redo').disabled=!future.length;
+ $('back').disabled=!picked;$('remove').disabled=!picked;$('end').disabled=!picked;
+ $('lines').replaceChildren();doc.paths.forEach((p,j)=>{const q=document.createElement('button');q.classList.toggle('on',i===j);q.textContent=String(j+1).padStart(2,'0')+'　'+p.xy.length+' 节点　 ·　'+(p.width_mm??doc.width_mm).toFixed(2)+' mm';q.onclick=()=>{i=j;refresh()};$('lines').append(q)});
+ if(i>=0)$('lines').children[i].scrollIntoView({block:'nearest'});
+ $('save').disabled=!len||len!==doc.paths.length;draw()
+}
+function fresh(){if(i>=0&&doc.paths[i].xy.length<2){mark();doc.paths.splice(i,1)}i=-1;refresh()}
+function toggle(k,v){$(k).classList.toggle('on',v);draw()}
+const edges=new Map;
+for(const tri of B.tri)for(let n=0;n<3;n++){const v=[tri[n],tri[(n+1)%3]],key=v.slice().sort().join('|');if(edges.has(key))edges.delete(key);else edges.set(key,v)}
+const boundary=Array.from(edges.values());
+cv.onpointerdown=e=>{
+ const a=px(e),p=un(a);cv.setPointerCapture(e.pointerId);
+ if(e.button!==0||e.altKey){pen={pan:a.map((q,j)=>q-D[j])};return}
+ if(!inside(p))return;
+ if(!e.shiftKey&&ink){
+  let best=9,hit=null;for(const [j,line] of doc.paths.entries())for(const [n,v] of line.xy.entries()){
+   const [x,y]=xyz(...v),d=Math.hypot(x-a[0],y-a[1]);if(d<best){hit=[j,n];best=d}}
+  if(hit){mark();i=hit[0];pen={k:hit[1]};refresh();return}
+ }
+ mark();ink=true;$('ink').classList.add('on');
+ if(i<0)i=doc.paths.push({xy:[],width_mm:doc.width_mm})-1;
+ pen={k:doc.paths[i].xy.push(p.map(x=>+x.toFixed(3)))-1};refresh()
+};
+cv.onpointermove=e=>{
+ const a=px(e),p=un(a);$('at').textContent=inside(p)?p.map(n=>n.toFixed(1)).join(' , ')+' px':'选区外';
+ if(!pen)return;if(pen.pan){D=a.map((q,j)=>q-pen.pan[j]);draw();return}
+ if(inside(p)){doc.paths[i].xy[pen.k]=p.map(x=>+x.toFixed(3));draw()}
+};
+cv.onpointerup=cv.onpointercancel=()=>{pen=null};cv.oncontextmenu=e=>e.preventDefault();
+cv.onwheel=e=>{e.preventDefault();const a=px(e),p=un(a);A=Math.min(180,Math.max(.01,A*Math.exp(-e.deltaY*.0014)));D=[a[0]-(p[0]-l)*A,a[1]-(p[1]-t)*A];draw()};
+$('fit').onclick=fit;$('undo').onclick=()=>historyAction(hist,future);$('redo').onclick=()=>historyAction(future,hist);
+$('new').onclick=$('end').onclick=fresh;
+$('remove').onclick=()=>{if(i>=0){mark();doc.paths.splice(i,1);i=-1;refresh()}};
+$('back').onclick=()=>{if(i>=0){mark();if(doc.paths[i].xy.length>1)doc.paths[i].xy.pop();else{doc.paths.splice(i,1);i=-1}refresh()}};
+$('wire').onclick=()=>toggle('wire',wire=!wire);$('ink').onclick=()=>toggle('ink',ink=!ink);
+$('width').onchange=()=>{mark();let x=Math.min(30,Math.max(.03,+$('width').value));if(i>=0)doc.paths[i].width_mm=x;else doc.width_mm=x;refresh()};
+$('rim').onchange=()=>{mark();doc.rim_mm=Math.min(30,Math.max(0,+$('rim').value));refresh()};
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}else if(e.key==='Enter'||e.key==='Escape')fresh();else if(e.key==='Backspace')$('back').click()};
+$('load').onclick=()=>$('input').click();$('input').onchange=async e=>{try{
+ const f=e.target.files[0];if(!f||f.size>8000000)throw Error();
+ const q=JSON.parse(await f.text());
+ if(q.schema!==B.doc.schema||q.pixels?.join()!=B.doc.pixels.join()||(q.texture_sha&&q.texture_sha!==B.doc.texture_sha)||q.source!==B.doc.source||!Array.isArray(q.paths)||q.paths.length>2000||!q.paths.every(p=>Array.isArray(p.xy)&&p.xy.length>=2&&p.xy.every(a=>a.length===2&&a.every(Number.isFinite))&&Number.isFinite(p.width_mm??q.width_mm)))throw Error();
+ mark();doc={...B.doc,paths:q.paths,width_mm:+q.width_mm||.44,rim_mm:Number.isFinite(q.rim_mm)?q.rim_mm:.1};i=doc.paths.length?0:-1;refresh();$('note').textContent='已读入线稿'
+ }catch{$('note').textContent='文件或原始贴图不匹配，未更换线稿'}finally{e.target.value=''}};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='线稿_'+B.title+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('title').textContent=B.title;$('credit').textContent=B.credit;$('note').textContent=B.notice;
+new ResizeObserver(fit).observe(cv);im.onload=fit;im.src=B.image;refresh()
+</script></html>

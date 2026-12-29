@@ -1,0 +1,54 @@
+{
+ "schema": "mfw.job/1",
+ "title": "分体球窝",
+ "note": "",
+ "input": {
+  "kind": "EMPTY"
+ },
+ "settings": {
+  "position": "CURSOR",
+  "joint": "BALL",
+  "size": 8.0,
+  "pin_d": 3.2,
+  "angle": 55,
+  "ball_angle": 36,
+  "stand_h": 94,
+  "base_h": 5,
+  "base_d": 74,
+  "base_shape": "BEVEL",
+  "nozzle": 0.4,
+  "samples": 30,
+  "limit": 0.8,
+  "fit": 0.2
+ },
+ "steps": [
+  {
+   "action": "JOINT",
+   "cursor_mm": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "action": "QC"
+  },
+  {
+   "action": "INTER"
+  },
+  {
+   "action": "MEASURE"
+  },
+  {
+   "action": "RENDER",
+   "arg": "PARTS"
+  },
+  {
+   "action": "EXPORT_AS",
+   "arg": "分体球窝"
+  },
+  {
+   "action": "SAVE"
+  }
+ ]
+}
